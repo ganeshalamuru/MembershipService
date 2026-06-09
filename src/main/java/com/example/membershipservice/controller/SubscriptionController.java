@@ -25,17 +25,17 @@ public class SubscriptionController {
         return ApiResponse.success(subscriptionService.subscribe(request));
     }
 
-    @GetMapping("/users/{userId}/current")
-    public ApiResponse<CurrentMembershipResponse> getCurrentMembership(@PathVariable Long userId) {
-        return ApiResponse.success(subscriptionService.getCurrentMembership(userId));
+    @GetMapping("/users/{externalUserId}/current")
+    public ApiResponse<CurrentMembershipResponse> getCurrentMembership(@PathVariable String externalUserId) {
+        return ApiResponse.success(subscriptionService.getCurrentMembership(externalUserId));
     }
 
-    @GetMapping("/users/{userId}/history")
+    @GetMapping("/users/{externalUserId}/history")
     public ApiResponse<PagedResponse<MembershipHistoryResponse>> getHistory(
-            @PathVariable Long userId,
+            @PathVariable String externalUserId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ApiResponse.success(subscriptionService.getUserHistory(userId, page, size));
+        return ApiResponse.success(subscriptionService.getUserHistory(externalUserId, page, size));
     }
 
     @PatchMapping("/{subscriptionId}/upgrade")

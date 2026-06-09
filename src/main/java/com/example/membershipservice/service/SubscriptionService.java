@@ -36,7 +36,7 @@ public class SubscriptionService {
     private final MembershipHistoryService historyService;
 
     public SubscriptionResponse subscribe(SubscribeRequest request) {
-        AppUser user = userService.findById(request.getUserId());
+        AppUser user = userService.findByExternalId(request.getExternalUserId());
 
         if (subscriptionRepository.existsByUserIdAndStatus(user.getId(), SubscriptionStatus.ACTIVE)) {
             throw new DuplicateSubscriptionException(
@@ -70,18 +70,18 @@ public class SubscriptionService {
     }
 
     @Transactional(readOnly = true)
-    public CurrentMembershipResponse getCurrentMembership(Long userId) {
+    public CurrentMembershipResponse getCurrentMembership(String externalUserId) {
+        AppUser user = userService.findByExternalId(externalUserId);
         MembershipSubscription subscription = subscriptionRepository
-                .findByUserIdAndStatus(userId, SubscriptionStatus.ACTIVE)
-                .orElseThrow(() -> new ResourceNotFoundException("No active subscription found for user: " + userId));
+                .findByUserIdAndStatus(user.getId(), SubscriptionStatus.ACTIVE)
+                .orElseThrow(() -> new ResourceNotFoundException("No active subscription found for user: " + externalUserId));
         return CurrentMembershipResponse.from(subscription);
     }
 
     @Transactional(readOnly = true)
-    public PagedResponse<MembershipHistoryResponse> getUserHistory(Long userId, int page, int size) {
-        // Verify user exists
-        userService.findById(userId);
-        return historyService.getUserHistory(userId, page, size);
+    public PagedResponse<MembershipHistoryResponse> getUserHistory(String externalUserId, int page, int size) {
+        AppUser user = userService.findByExternalId(externalUserId);
+        return historyService.getUserHistory(user.getId(), page, size);
     }
 
     public SubscriptionResponse upgradeTier(Long subscriptionId, ChangeTierRequest request) {
